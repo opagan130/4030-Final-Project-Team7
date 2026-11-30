@@ -615,3 +615,16 @@ updateBtn.addEventListener("click", updateGraph);
 loadSequences().catch(error => {
     alert("Could not load dashboard: " + error.message);
 });
+
+// Link the duration histogram to the trajectory plot
+function highlightDurationTracks(trackIDs) {
+
+    selectedTracks = availableTracks.filter(id =>
+        trackIDs.includes(id)
+    );
+
+    renderSelectedTracks();
+    renderTrackOptions();
+
+    updateGraph();
+}
