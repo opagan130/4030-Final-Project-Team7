@@ -398,3 +398,45 @@ button:hover {
     align-self: flex-end;
 }
 
+/* Emma's Track Duration Distribution */
+
+#durationPlot {
+    position: relative;
+    width: 100%;
+    min-height: 350px;
+}
+
+.duration-description {
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 15px;
+}
+
+.duration-tooltip {
+    position: absolute;
+    background: #632d4f;
+    color: white;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    pointer-events: none;
+    z-index: 20;
+}
+/* Track Duration Filter */
+
+.duration-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.duration-controls label {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.duration-controls select {
+    padding: 7px;
+    font-size: 13px;
+}
