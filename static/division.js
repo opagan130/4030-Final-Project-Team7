@@ -2,21 +2,9 @@ let divisionData = [];
 let divisionSequence = "";
 
 // Load data for the selected sequence
-async function loadDivisionData() {
-    const sequence = document.getElementById("sequence").value;
-
-    if (!sequence) return;
-
-    const data = await d3.csv(
-        "GT/" + encodeURIComponent(sequence)
-    );
-
-    if (sequence !== document.getElementById("sequence").value) {
-        return;
-    }
-
-    divisionData = data;
-    divisionSequence = sequence;
+function loadDivisionData() {
+    divisionSequence = document.getElementById("sequence").value;
+    divisionData = currentData;
 
     drawDivisionChart();
 }

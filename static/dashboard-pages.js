@@ -108,7 +108,7 @@ async function loadTracks() {
     renderTrackOptions();
 
     await updateGraph();
-    await loadDivisionData();
+    loadDivisionData();
 }
 
 function validMovement(d) {
