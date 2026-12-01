@@ -79,7 +79,7 @@ function drawDivisionChart() {
         container.node().clientWidth
     ) - margin.left - margin.right;
 
-    const height = 300 - margin.top - margin.bottom;
+    const height = 250 - margin.top - margin.bottom;
 
     const svg = container.append("svg")
         .attr("width", "100%")
