@@ -440,3 +440,34 @@ button:hover {
     padding: 7px;
     font-size: 13px;
 }
+
+/* Cell Division Analysis */
+
+#divisionPlot {
+    width: 100%;
+    min-height: 320px;
+}
+
+.division-summary {
+    background: #FCEEF5;
+    color: #963B70;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 10px 0;
+}
+
+.division-bar {
+    cursor: pointer;
+}
+
+.division-panel p {
+    font-size: 14px;
+    color: #6B6478;
+}
+
+#divisionPlot svg text {
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+}
