@@ -41,6 +41,17 @@ async function initializeDurationPlot() {
 
     const durationFilter = document.getElementById("durationFilter");
     const videoSequence = document.getElementById("sequence");
+    let durationResizeTimer;
+
+    window.addEventListener("resize", () => {
+
+        clearTimeout(durationResizeTimer);
+
+        durationResizeTimer = setTimeout(
+            updateDurationPlot,
+            150
+        );
+    });
 
     // Update histogram based on selected filter
     function updateDurationPlot() {
@@ -77,20 +88,20 @@ function drawDurationPlot(data) {
 
     // Set chart dimensions
     const margin = {
-        top: 25,
-        right: 25,
-        bottom: 60,
-        left: 70
+        top: 10,
+        right: 15,
+        bottom: 35,
+        left: 50
     };
 
-    const width = 700;
-    const height = 450;
+    const width = Math.max(300, container.node().clientWidth);
+    const height = Math.max(140, container.node().clientHeight);
 
     // Create SVG
     const svg = container.append("svg")
         .attr("viewBox", `0 0 ${width} ${height}`)
         .style("width", "100%")
-        .style("height", "auto");
+        .style("height", "100%");
 
     // Create the X-axis scale
     const xScale = d3.scaleLinear()
@@ -198,29 +209,29 @@ function drawDurationPlot(data) {
     svg.append("g")
         .attr("transform",
             `translate(0, ${height - margin.bottom})`)
-        .call(d3.axisBottom(xScale));
+        .call(d3.axisBottom(xScale).ticks(6));
 
     // Draw Y-axis
     svg.append("g")
         .attr("transform",
             `translate(${margin.left}, 0)`)
-        .call(d3.axisLeft(yScale));
+        .call(d3.axisLeft(yScale).ticks(5));
 
     // X-axis label
     svg.append("text")
         .attr("x", (margin.left + width - margin.right) / 2)
-        .attr("y", height - 15)
+        .attr("y", height - 5)
         .attr("text-anchor", "middle")
-        .attr("font-size", 14)
+        .attr("font-size", 11)
         .text("Track Duration (Frames)");
 
     // Y-axis label
     svg.append("text")
         .attr("transform", "rotate(-90)")
         .attr("x", -(margin.top + height - margin.bottom) / 2)
-        .attr("y", 18)
+        .attr("y", 13)
         .attr("text-anchor", "middle")
-        .attr("font-size", 14)
+        .attr("font-size", 11)
         .text("Number of Tracks");
 }
 

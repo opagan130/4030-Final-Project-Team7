@@ -56,21 +56,34 @@ function drawDivisionChart() {
 
     // Chart dimensions
     const margin = {
-        top: 25,
-        right: 25,
-        bottom: 60,
-        left: 65
+        top: 15,
+        right: 15,
+        bottom: 35,
+        left: 50
     };
 
     const width = Math.max(
-        320,
+        300,
         container.node().clientWidth
     ) - margin.left - margin.right;
 
-    const height = 250 - margin.top - margin.bottom;
+    const summaryHeight = container
+        .select(".division-summary")
+        .node()
+        .offsetHeight;
+
+    const height = Math.max(
+        75,
+        container.node().clientHeight -
+        summaryHeight -
+        margin.top -
+        margin.bottom -
+        4
+    );
 
     const svg = container.append("svg")
         .attr("width", "100%")
+        .attr("height", height + margin.top + margin.bottom)
         .attr("viewBox", `0 0 ${
             width + margin.left + margin.right
         } ${height + margin.top + margin.bottom}`)
@@ -89,7 +102,7 @@ function drawDivisionChart() {
     const maxCount = Math.max(1, d3.max(bins, d => d.count));
 
     const y = d3.scaleLinear()
-        .domain([0, maxCount])
+        .domain([0, maxCount +1])
         .nice()
         .range([height, 0]);
 
@@ -140,7 +153,8 @@ function drawDivisionChart() {
     // X-axis label
     svg.append("text")
         .attr("x", width / 2)
-        .attr("y", height + 45)
+        .attr("y", height + 30)
+        .attr("font-size", 11)
         .attr("text-anchor", "middle")
         .text("Frame Range");
 
@@ -148,22 +162,8 @@ function drawDivisionChart() {
     svg.append("text")
         .attr("transform", "rotate(-90)")
         .attr("x", -height / 2)
-        .attr("y", -45)
+        .attr("y", -37)
+        .attr("font-size", 11)
         .attr("text-anchor", "middle")
-        .text("Number of Division Events");
+        .text("Num Division Events");
 }
-
-document.getElementById("updateBtn")
-    .addEventListener("click", drawDivisionChart);
-
-document.getElementById("startSlider")
-    .addEventListener("input", drawDivisionChart);
-
-document.getElementById("endSlider")
-    .addEventListener("input", drawDivisionChart);
-
-document.getElementById("startFrame")
-    .addEventListener("change", drawDivisionChart);
-
-document.getElementById("endFrame")
-    .addEventListener("change", drawDivisionChart);

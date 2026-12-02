@@ -108,7 +108,6 @@ async function loadTracks() {
     renderTrackOptions();
 
     await updateGraph();
-    loadDivisionData();
 }
 
 function validMovement(d) {
@@ -165,6 +164,7 @@ function renderTrackOptions() {
 
             renderSelectedTracks();
             renderTrackOptions();
+            updateGraph();
         });
 
         trackOptions.appendChild(option);
@@ -189,6 +189,7 @@ function renderSelectedTracks() {
 
             renderSelectedTracks();
             renderTrackOptions();
+            updateGraph();
         });
 
         selectedTracksDiv.appendChild(tag);
@@ -322,41 +323,58 @@ async function updateGraph() {
         // Clear the previous graph
         plot.innerHTML = "";
 
-        const width = Math.max(plot.clientWidth, 350);
-        const height = 500;
+        const width = Math.max(plot.clientWidth - 125, 175);
+        const height = Math.max(90, plot.clientHeight);
 
         const margin = {
-            top: 20,
-            right: 20,
-            bottom: 65,
-            left: 65
+            top: 10,
+            right: 15,
+            bottom: 35,
+            left: 50
         };
 
         const innerWidth = width - margin.left - margin.right;
         const innerHeight = height - margin.top - margin.bottom;
 
-        // D3 scales
-        const xScale = d3.scaleLinear()
-            .domain([0, 1250])
-            .range([margin.left, margin.left + innerWidth]);
+        // D3 scales with preserved aspect ratio
 
-        const yMax = d3.max(currentData, d =>
-            Math.max(
-                Number(d.position_y_t) || 0,
-                Number(d.position_y_t_plus_1) || 0
-            )
-        ) || 1000;
+const xMax = 1250;
 
-        // Reverse Y-axis to match the original Plotly graph
-        const yScale = d3.scaleLinear()
-            .domain([0, yMax])
-            .range([margin.top, margin.top + innerHeight]);
+const yMax = d3.max(currentData, d =>
+    Math.max(
+        Number(d.position_y_t) || 0,
+        Number(d.position_y_t_plus_1) || 0
+    )
+) || 1000;
 
+// Use the same scale for both dimensions
+const scale = Math.min(
+    innerWidth / xMax,
+    innerHeight / yMax
+);
+
+const plotWidth = xMax * scale;
+const plotHeight = yMax * scale;
+
+// Center the trajectory plot
+const offsetX = margin.left +
+    (innerWidth - plotWidth) / 2;
+
+const offsetY = margin.top +
+    (innerHeight - plotHeight) / 2;
+
+const xScale = d3.scaleLinear()
+    .domain([0, xMax])
+    .range([offsetX, offsetX + plotWidth]);
+
+const yScale = d3.scaleLinear()
+    .domain([0, yMax])
+    .range([offsetY, offsetY + plotHeight]);
         // Create drawing container
         const container = d3.select(plot)
             .append("div")
             .style("position", "relative")
-            .style("width", "100%")
+            .style("width", width + "px")
             .style("height", height + "px");
 
         // Canvas for movement trajectories
@@ -431,35 +449,33 @@ async function updateGraph() {
 
         svg.append("g")
             .attr("transform",
-                `translate(0,${margin.top + innerHeight})`)
-            .call(d3.axisBottom(xScale));
+                `translate(0,${offsetY + plotHeight})`)
+            .call(d3.axisBottom(xScale).ticks(3));
 
         svg.append("g")
             .attr("transform",
-                `translate(${margin.left},0)`)
-            .call(d3.axisLeft(yScale));
+                `translate(${offsetX},0)`)
+            .call(d3.axisLeft(yScale).ticks(3));
 
         svg.append("text")
-            .attr("x", margin.left + innerWidth / 2)
-            .attr("y", height - 12)
+            .attr("x", offsetX + plotWidth / 2)
+            .attr("y", offsetY + plotHeight + 30)
             .attr("text-anchor", "middle")
+            .attr("font-size", 11)
             .text("Position X (pixels)");
 
         svg.append("text")
             .attr("transform", "rotate(-90)")
-            .attr("x", -(margin.top + innerHeight / 2))
-            .attr("y", 18)
+            .attr("x", -(offsetY + plotHeight / 2))
+            .attr("y", offsetX - 35)
             .attr("text-anchor", "middle")
+            .attr("font-size", 11)
             .text("Position Y (pixels)");
 
         // Legend for selected tracks
         const legend = d3.select(plot)
             .append("div")
-            .style("display", "flex")
-            .style("flex-wrap", "wrap")
-            .style("gap", "14px")
-            .style("justify-content", "center")
-            .style("margin-top", "10px");
+            .attr("class", "trajectory-legend")
 
         selectedTracks.forEach((trackId, index) => {
             const item = legend.append("span")
@@ -523,6 +539,9 @@ async function updateGraph() {
             <h3>Selected Track Details</h3>
             <p>Click a colored trajectory to view its details.</p>
         `;
+        // Update linked visualizations
+        drawDisplacementPlot();
+        loadDivisionData();
 
     } catch (error) {
         if (requestNumber === graphRequestNumber) {
@@ -629,3 +648,18 @@ function highlightDurationTracks(trackIDs) {
 
     updateGraph();
 }
+
+let dashboardResizeTimer;
+
+window.addEventListener("resize", () => {
+
+    clearTimeout(dashboardResizeTimer);
+
+    dashboardResizeTimer = setTimeout(() => {
+
+        if (currentData.length > 0) {
+            updateGraph();
+        }
+
+    }, 150);
+});
